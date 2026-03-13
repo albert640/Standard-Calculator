@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标准计算器 · Albert V., 2026</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1f3b2c 0%, #0f2b1c 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* main calculator – dark green palette, clean professional */
+        .calculator {
+            background-color: #1d3e2b;      /* deep forest */
+            width: 380px;
+            border-radius: 32px;
+            box-shadow: 0 25px 40px rgba(0, 20, 5, 0.7), 0 6px 12px rgba(0, 0, 0, 0.6);
+            padding: 28px 22px 30px 22px;
+            border: 1px solid #5b8c6f;
+        }
+
+        /* display – elegant dark底色 */
+        .display {
+            background-color: #2c543a;       /* rich green */
+            border: 2px solid #6f9e7f;
+            border-radius: 24px;
+            padding: 12px 22px;
+            margin-bottom: 28px;
+            text-align: right;
+            font-size: 3.2rem;
+            font-weight: 300;
+            color: #e2f0d9;                  /* soft pale green */
+            letter-spacing: 2px;
+            box-shadow: inset 0 5px 8px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(210, 240, 190, 0.2);
+            overflow-x: auto;
+            white-space: nowrap;
+            font-family: 'Consolas', 'Courier New', monospace;
+            text-shadow: 0 2px 3px #1f3b2a;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        /* base button – no icons, clean text, professional */
+        .btn {
+            background-color: #3b6b4b;       /* medium green */
+            border: none;
+            border-radius: 60px;
+            padding: 16px 0;
+            font-size: 2rem;
+            font-weight: 400;
+            color: #f2fbe6;
+            box-shadow: 0 6px 0 #1d4028, 0 5px 12px rgba(0, 0, 0, 0.3);
+            transition: 0.06s ease-out;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #7bb58b;
+            line-height: 1;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #1d4028, 0 5px 8px rgba(0, 0, 0, 0.4);
+            background-color: #2f5a3e;
+        }
+
+        /* operator buttons – lighter green */
+        .operator {
+            background-color: #50855e;       /* fresh green */
+            color: #eefbe3;
+            font-weight: 500;
+            border-color: #a2d3a4;
+        }
+
+        .operator.equals {
+            background-color: #6b9f78;       /* soft sage */
+            color: #ffffff;
+            font-weight: 600;
+            border-color: #b7e3b7;
+        }
+
+        /* clear button – deeper green */
+        .clear {
+            background-color: #2e5c3c;       /* deep juniper */
+            color: #e0f0da;
+            font-weight: 500;
+            border-color: #78a77a;
+            box-shadow: 0 6px 0 #1c4024;
+        }
+
+        /* A and B – elegant accent, no icons, just letters */
+        .info-btn {
+            background: #346b43;
+            background: linear-gradient(145deg, #3b7550, #2a5c39);
+            color: #f9ffe0;
+            font-weight: 700;
+            font-size: 2.1rem;
+            border: 1px solid #c5e0b0;
+            box-shadow: 0 6px 0 #245232, 0 4px 12px rgba(0, 0, 0, 0.5);
+            text-shadow: 0 1px 2px #0f2f18;
+        }
+
+        .info-btn:active {
+            background: #235f34;
+            box-shadow: 0 1px 0 #1a4025;
+        }
+
+        /* no span elements with icons – removed completely for professional look */
+        /* message panel – clean, no icon, professional text only */
+        .info-panel {
+            margin-top: 26px;
+            background-color: #1d402b;        /* same family, deeper */
+            border-radius: 50px;
+            padding: 16px 24px;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #f1ffe6;
+            box-shadow: inset 0 3px 8px #0c2719, 0 6px 10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #7baa7a;
+            min-height: 75px;
+            word-break: break-word;
+            text-align: center;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            transition: 0.2s;
+            /* no icon, only text */
+        }
+
+        /* exactly matches diagram: 7 8 9 + / 4 5 6 - / 1 2 3 * / A B / = , Clear spans full width */
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <!-- display starts with 345 as diagram -->
+        <div class="display" id="calcDisplay">345</div>
+
+        <div class="button-grid">
+            <!-- row 1: 7 8 9 + -->
+            <button class="btn" data-value="7">7</button>
+            <button class="btn" data-value="8">8</button>
+            <button class="btn" data-value="9">9</button>
+            <button class="btn operator" data-value="+">+</button>
+
+            <!-- row 2: 4 5 6 - -->
+            <button class="btn" data-value="4">4</button>
+            <button class="btn" data-value="5">5</button>
+            <button class="btn" data-value="6">6</button>
+            <button class="btn operator" data-value="-">−</button>
+
+            <!-- row 3: 1 2 3 * -->
+            <button class="btn" data-value="1">1</button>
+            <button class="btn" data-value="2">2</button>
+            <button class="btn" data-value="3">3</button>
+            <button class="btn operator" data-value="*">×</button>
+
+            <!-- row 4: A B / =   (no icons, just letters) -->
+            <button class="btn info-btn" id="btnA" data-action="infoA">A</button>
+            <button class="btn info-btn" id="btnB" data-action="infoB">B</button>
+            <button class="btn operator" data-value="/">÷</button>
+            <button class="btn operator equals" data-value="=">=</button>
+
+            <!-- clear button spanning full 4 columns -->
+            <button class="btn clear" style="grid-column: span 4;" data-action="clear">Clear</button>
+        </div>
+
+        <!-- info panel: no icons, only plain text – professional -->
+        <div class="info-panel" id="infoMessage">
+            <span id="infoText">Press A or B</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // get elements
+            const displayEl = document.getElementById('calcDisplay');
+            const infoTextEl = document.getElementById('infoText');
+            const infoPanel = document.querySelector('.info-panel');
+
+            // calculator state
+            let currentInput = '345';          // diagram example
+            let previousOperand = null;
+            let currentOperator = null;
+            let shouldResetDisplay = false;
+
+            function updateDisplay(value) {
+                if (value.toString().length > 12) {
+                    displayEl.innerText = parseFloat(value).toExponential(6);
+                } else {
+                    displayEl.innerText = value;
+                }
+            }
+            updateDisplay(currentInput);
+
+            // safe calculation
+            function calculate(operator, left, right) {
+                const a = parseFloat(left);
+                const b = parseFloat(right);
+                if (isNaN(a) || isNaN(b)) return right;
+                switch(operator) {
+                    case '+': return a + b;
+                    case '-': return a - b;
+                    case '*': return a * b;
+                    case '/': return b === 0 ? 'Error' : a / b;
+                    default: return right;
+                }
+            }
+
+            // digit handler
+            function handleDigit(digit) {
+                if (shouldResetDisplay) {
+                    currentInput = digit;
+                    shouldResetDisplay = false;
+                } else {
+                    if (currentInput === '0' && digit !== '.') {
+                        currentInput = digit;
+                    } else if (currentInput === 'Error') {
+                        currentInput = digit;
+                    } else if (currentInput === '345' && !previousOperand && currentOperator === null) {
+                        // replace the demo number when user starts typing
+                        currentInput = digit;
+                    } else {
+                        currentInput += digit;
+                    }
+                }
+                updateDisplay(currentInput);
+            }
+
+            // operator handler
+            function handleOperator(op) {
+                if (op === '=') {
+                    if (currentOperator && previousOperand !== null && !shouldResetDisplay) {
+                        let result = calculate(currentOperator, previousOperand, currentInput);
+                        if (result === 'Error') {
+                            displayEl.innerText = 'Error';
+                            currentInput = '0';
+                            previousOperand = null;
+                            currentOperator = null;
+                            shouldResetDisplay = true;
+                            return;
+                        }
+                        if (typeof result === 'number' && !Number.isInteger(result)) {
+                            result = parseFloat(result.toFixed(10));
+                        }
+                        currentInput = result.toString();
+                        updateDisplay(currentInput);
+                        previousOperand = null;
+                        currentOperator = null;
+                        shouldResetDisplay = true;
+                    }
+                    return;
+                }
+
+                // for +, -, *, /
+                if (currentOperator && previousOperand !== null && !shouldResetDisplay) {
+                    let result = calculate(currentOperator, previousOperand, currentInput);
+                    if (result === 'Error') {
+                        displayEl.innerText = 'Error';
+                        currentInput = '0';
+                        previousOperand = null;
+                        currentOperator = null;
+                        shouldResetDisplay = true;
+                        return;
+                    }
+                    if (typeof result === 'number' && !Number.isInteger(result)) {
+                        result = parseFloat(result.toFixed(10));
+                    }
+                    currentInput = result.toString();
+                    updateDisplay(currentInput);
+                }
+                currentOperator = op;
+                previousOperand = currentInput;
+                shouldResetDisplay = true;
+            }
+
+            // clear
+            function handleClear() {
+                currentInput = '0';
+                previousOperand = null;
+                currentOperator = null;
+                shouldResetDisplay = false;
+                updateDisplay(currentInput);
+            }
+
+            // --- INFO HANDLERS (professional, no icons) ---
+            function showDeveloperInfo() {
+                infoTextEl.innerText = 'Developer: Albert V., 2026';   // clean, professional
+                // subtle green highlight
+                infoPanel.style.backgroundColor = '#2c5c3a';
+                infoPanel.style.borderColor = '#b6e2a5';
+                setTimeout(() => {
+                    infoPanel.style.backgroundColor = '#1d402b';
+                    infoPanel.style.borderColor = '#7baa7a';
+                }, 250);
+            }
+
+            function showAppInfo() {
+                infoTextEl.innerText = 'Standard Calculator · Windows style · A/B info';
+                infoPanel.style.backgroundColor = '#356544';
+                infoPanel.style.borderColor = '#c6e5b5';
+                setTimeout(() => {
+                    infoPanel.style.backgroundColor = '#1d402b';
+                    infoPanel.style.borderColor = '#7baa7a';
+                }, 250);
+            }
+
+            function resetInfoMessage() {
+                infoTextEl.innerText = 'Press A or B';
+            }
+
+            // --- EVENT LISTENERS ---
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const button = e.currentTarget;
+
+                    // A / B info buttons (no icons, clean)
+                    if (button.id === 'btnA') {
+                        showDeveloperInfo();        // shows "Albert V., 2026"
+                        return;
+                    }
+                    if (button.id === 'btnB') {
+                        showAppInfo();
+                        return;
+                    }
+
+                    // clear button
+                    if (button.dataset.action === 'clear') {
+                        handleClear();
+                        resetInfoMessage();
+                        return;
+                    }
+
+                    // operator buttons (including =)
+                    if (button.dataset.value) {
+                        const val = button.dataset.value;
+                        if (['+', '-', '*', '/', '='].includes(val)) {
+                            handleOperator(val);
+                            resetInfoMessage();
+                            return;
+                        }
+                        // digits
+                        handleDigit(val);
+                        resetInfoMessage();
+                    }
+                });
+            });
+
+            // optional keyboard support (clean, professional)
+            window.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (/^[0-9+\-*/=]$|^Enter$|^Escape$|^c$/i.test(key)) {
+                    e.preventDefault();
+                }
+                if (key >= '0' && key <= '9') {
+                    handleDigit(key);
+                    resetInfoMessage();
+                } else if (key === '+' || key === '-') {
+                    handleOperator(key);
+                    resetInfoMessage();
+                } else if (key === '*') {
+                    handleOperator('*');
+                    resetInfoMessage();
+                } else if (key === '/') {
+                    handleOperator('/');
+                    resetInfoMessage();
+                } else if (key === '=' || key === 'Enter') {
+                    handleOperator('=');
+                    resetInfoMessage();
+                } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                    handleClear();
+                    resetInfoMessage();
+                } else if (key === 'a' || key === 'A') {
+                    showDeveloperInfo();            // keyboard A shows Albert info
+                } else if (key === 'b' || key === 'B') {
+                    showAppInfo();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
